@@ -41,8 +41,8 @@
 .enrollment-heading > a:first-child { display: inline-block; margin-bottom: 24px; color: var(--brand); font-size: 14px; }
 .enrollment-heading h1 { margin: 0 0 12px; font-size: clamp(30px,4vw,44px); }
 .enrollment-heading > p:last-of-type { margin-bottom: 0; color: var(--muted); }
-.academy-site .enrollment-jump { display: none; }
-.academy-site .enroll-layout { padding-top: 36px; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 32px; }
+.academy-site .enrollment-jump { display: inline-flex; margin-top: 22px; }
+.academy-site .enroll-layout { padding-top: 36px; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 32px; }
 .academy-site .enroll-intro { position: static; padding: 30px; background: #fff; box-shadow: none; min-width: 0; }
 .enroll-intro > h2 { margin: 0 0 16px; font-size: clamp(26px,3vw,36px); line-height: 1.2; overflow-wrap: anywhere; }
 .academy-site .enroll-intro > p { font-size: 16px; line-height: 1.7; }
@@ -73,3 +73,22 @@
 
 .academy-site .program-actions .button { justify-content: center; min-width: 160px; margin: 0; }
 @media(max-width:540px) { .academy-site .program-actions .button { width: 100%; } }
+
+/* Keep enrollment first in both reading order and the mobile layout. */
+.academy-site .enrollment-heading { padding-top: 28px; padding-bottom: 28px; }
+.enrollment-heading > a:first-child { margin-bottom: 16px; }
+.academy-site .enrollment-form { border: 2px solid var(--brand); border-top-width: 5px; box-shadow: 0 12px 32px #153e3c12; }
+.enrollment-form .enrollment-program-name { padding: 12px 16px; margin: 16px 0; background: #edf5f1; border-radius: 6px; color: #153e3c; font-weight: 600; overflow-wrap: anywhere; }
+.enrollment-form .eyebrow { margin-top: 0; }
+.enrollment-form .enrollment-optional { margin: 0 0 24px; border-top: 1px solid var(--line); padding-top: 16px; }
+.enrollment-optional summary { cursor: pointer; font-size: 15px; font-weight: 600; padding: 6px 0; }
+.enrollment-optional summary span { color: var(--muted); font-weight: 400; }
+#enrollment-name { scroll-margin-top: 130px; }
+.academy-site .enrollment-submit.button.primary,
+.academy-site .enrollment-jump.button.primary { background: #f4bf46; border: 2px solid #f4bf46; color: #172e29; font-size: 17px; font-weight: 750; box-shadow: 0 5px 0 #b78319, 0 8px 18px #b7831924; }
+.academy-site .enrollment-submit.button.primary { min-height: 58px; }
+.academy-site .enrollment-submit.button.primary:hover,
+.academy-site .enrollment-jump.button.primary:hover { background: #ffd16a; border-color: #ffd16a; color: #172e29; }
+.academy-site .enrollment-submit.button.primary:active,
+.academy-site .enrollment-jump.button.primary:active { transform: translateY(2px); box-shadow: 0 3px 0 #b78319; }
+@media(max-width:540px) { .academy-site .enrollment-jump { width: 100%; justify-content: center; } }
