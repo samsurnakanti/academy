@@ -272,7 +272,7 @@ require __DIR__ . '/_admin_header.php';
                 <input type="file" name="promo_video_file" id="promo-video-file" accept="video/*">
             </label>
             <small>Promo video appears on the public program page before enrollment.</small>
-            <label>Video to play on the enrollment page
+            <label>Video to play on program details and enrollment pages
                 <?php $selectedEnrollmentVideo = (string) ($edit['enrollment_video'] ?? 'promo'); ?>
                 <select name="enrollment_video">
                     <option value="promo" <?= $selectedEnrollmentVideo === 'promo' ? 'selected' : '' ?>>Use promo video above</option>

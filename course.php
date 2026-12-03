@@ -35,30 +35,30 @@ $isFreeProgram = !course_requires_payment($course);
 $isLiveSessionCourse = ($course['delivery_type'] ?? 'video') === 'live_session';
 $regularFee = max(0, (float) ($course['fee'] ?? 0));
 $hasCourseDiscount = $showFeeDetails && $regularFee > 0 && course_fee_amount($course) < $regularFee;
-$promoVideoUrl = trim((string) ($course['promo_video_url'] ?? ''));
+$publicVideoUrl = public_program_video_url($course);
 
 $title = $course['title'] . ' | Elldy Academy';
 $canonicalUrl = program_url($course);
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="course-detail">
-    <div>
+    <div class="program-detail-content">
         <p class="eyebrow">Analytics program details</p>
         <h1><?= e($course['title']) ?></h1>
         <p><?= nl2br(e($course['description'])) ?></p>
-        <?php if ($promoVideoUrl !== ''): ?>
-            <?php $promoPlaybackUrl = playback_video_url($promoVideoUrl); ?>
-            <div class="promo-video-block">
-                <h2>Program Preview</h2>
-                <div class="video-frame promo-video-frame">
-                    <?php if (should_use_native_video_player($promoVideoUrl)): ?>
-                        <video controls preload="metadata" src="<?= e($promoPlaybackUrl) ?>"></video>
-                    <?php else: ?>
-                        <iframe src="<?= e(video_embed_url($promoVideoUrl)) ?>" allowfullscreen loading="lazy"></iframe>
-                    <?php endif; ?>
-                </div>
-            </div>
-        <?php endif; ?>
+        <?php require __DIR__ . '/includes/program-preview.php'; ?>
+        <div class="program-actions">
+            <a class="button primary enrollment-submit" href="<?= e(public_url('enroll.php?course_id=' . (int) $course['id'])) ?>">Enroll Now</a>
+            <button
+                class="button secondary"
+                type="button"
+                id="share-program"
+                data-title="<?= e($course['title']) ?>"
+                data-url="<?= e($canonicalUrl) ?>"
+            >Share Program</button>
+        </div>
+        <p class="share-status" id="share-status" hidden></p>
+
         <?php if (!empty($course['learning_plan'])): ?>
             <div class="info-block">
                 <h2>What You Will Learn</h2>
@@ -110,17 +110,6 @@ require __DIR__ . '/includes/header.php';
                 <span><strong>Access</strong>Full video course</span>
             <?php endif; ?>
         </div>
-        <div class="program-actions">
-            <a class="button primary" href="<?= e(public_url('enroll.php?course_id=' . (int) $course['id'])) ?>">Enroll Now</a>
-            <button
-                class="button secondary"
-                type="button"
-                id="share-program"
-                data-title="<?= e($course['title']) ?>"
-                data-url="<?= e($canonicalUrl) ?>"
-            >Share Program</button>
-        </div>
-        <p class="share-status" id="share-status" hidden></p>
         <?php if ($videoRows): ?>
             <div class="info-block">
                 <h2>Course Modules</h2>

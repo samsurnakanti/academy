@@ -3659,6 +3659,21 @@ function localized_price_html(array $row, string $type = 'program'): string
     return e(money_in_currency($amount, $currency));
 }
 
+function public_program_video_url(array $course): string
+{
+    $selection = (string) ($course['enrollment_video'] ?? 'promo');
+    if ($selection === 'promo') {
+        return trim((string) ($course['promo_video_url'] ?? ''));
+    }
+    if (!ctype_digit($selection)) {
+        return '';
+    }
+    ensure_course_structure_tables();
+    $query = db()->prepare("SELECT file_url FROM materials WHERE id = ? AND course_id = ? AND material_type = 'video'");
+    $query->execute([(int) $selection, (int) $course['id']]);
+    return trim((string) $query->fetchColumn());
+}
+
 function public_price_html(array $row, string $type = 'program'): string
 {
     $inrRegularKey = $type === 'certificate' ? 'certification_fee' : 'fee';

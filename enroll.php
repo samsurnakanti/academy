@@ -77,16 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$enrollmentVideoUrl = '';
-$enrollmentVideo = (string) ($course['enrollment_video'] ?? 'promo');
-if ($enrollmentVideo === 'promo') {
-    $enrollmentVideoUrl = trim((string) ($course['promo_video_url'] ?? ''));
-} elseif (ctype_digit($enrollmentVideo)) {
-    ensure_course_structure_tables();
-    $previewQuery = db()->prepare("SELECT file_url FROM materials WHERE id = ? AND course_id = ? AND material_type = 'video'");
-    $previewQuery->execute([(int) $enrollmentVideo, $courseId]);
-    $enrollmentVideoUrl = trim((string) $previewQuery->fetchColumn());
-}
+$publicVideoUrl = public_program_video_url($course);
 
 $title = $isFreeProgram ? 'Free Program Enrollment | Elldy Academy' : 'Program Enrollment | Elldy Academy';
 require __DIR__ . '/includes/header.php';
@@ -98,7 +89,8 @@ require __DIR__ . '/includes/header.php';
     <p>Review your program and fill in your details to enroll.</p>
     <a class="button primary enrollment-jump" href="#enrollment-name">Enroll Now</a>
 </section>
-<section class="enroll-layout">
+<section class="enroll-layout <?= $publicVideoUrl !== '' ? 'has-preview' : '' ?>">
+    <?php require __DIR__ . '/includes/program-preview.php'; ?>
     <form method="post" class="form-card enrollment-form" id="enrollment-form">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="course_id" value="<?= (int) $course['id'] ?>">
@@ -126,25 +118,13 @@ require __DIR__ . '/includes/header.php';
                 <textarea name="student_background" rows="3" placeholder="Example: college learner, working professional, business owner, beginner"><?= e($_POST['student_background'] ?? '') ?></textarea>
             </label>
         </details>
-        <button class="button primary enrollment-submit" type="submit"><?= $isFreeProgram ? 'Enroll Now ? Free' : 'Enroll Now' ?></button>
+        <button class="button primary enrollment-submit" type="submit"><?= $isFreeProgram ? 'Enroll Now - Free' : 'Enroll Now' ?></button>
         <p class="enrollment-next"><?= $isFreeProgram ? 'Next: log in to your dashboard to start learning.' : 'Next: log in to your dashboard and complete payment to unlock learning.' ?></p>
     </form>
     <aside class="enroll-intro">
         <p class="eyebrow"><?= $isFreeProgram ? 'Free program' : 'Paid program' ?></p>
         <h2><?= e($course['title']) ?></h2>
         <p><?= e($course['short_description'] ?: 'Build practical skills with Elldy Academy.') ?></p>
-        <?php if ($enrollmentVideoUrl !== ''): ?>
-            <div class="enrollment-preview">
-                <h3>Preview your program</h3>
-                <div class="video-frame promo-video-frame">
-                    <?php if (should_use_native_video_player($enrollmentVideoUrl)): ?>
-                        <video controls playsinline preload="metadata" src="<?= e(playback_video_url($enrollmentVideoUrl)) ?>"></video>
-                    <?php else: ?>
-                        <iframe title="Program preview" src="<?= e(video_embed_url($enrollmentVideoUrl)) ?>" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-                    <?php endif; ?>
-                </div>
-            </div>
-        <?php endif; ?>
         <div class="stats-row">
             <span><strong>Duration</strong><?= e($course['duration']) ?></span>
             <?php if ($showFeeDetails): ?>

@@ -79,4 +79,4 @@ Configure WhatsApp from the admin panel:
 
 ## Enrollment page video
 
-In **Admin > Analytics Programs > Edit Program**, use **Video to play on the enrollment page** to choose the uploaded/linked promo video, a course video from Materials, or no video. Save with **Update Program**. Selected course videos become public previews available before login or payment. Add course videos in Materials before selecting them. Existing databases receive the setting automatically through the course schema updater.
+In **Admin > Analytics Programs > Edit Program**, use **Video to play on program details and enrollment pages** to choose the uploaded/linked promo video, a course video from Materials, or no video. Save with **Update Program**. Both public pages use this selection, with the preview shown before the form or program information on mobile. Selected course videos become public previews available before login or payment. Add course videos in Materials before selecting them. Existing databases receive the setting automatically through the course schema updater.
