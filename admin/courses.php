@@ -37,6 +37,7 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'presign-upload') {
 $title = 'Analytics Programs';
 require_admin();
 ensure_course_detail_columns();
+ensure_course_structure_tables();
 ensure_s3_settings_table();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -89,6 +90,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect($id > 0 ? 'courses.php?edit=' . $id : 'courses.php');
     }
 
+    $enrollmentVideo = trim((string) ($_POST['enrollment_video'] ?? 'promo'));
+    if (!in_array($enrollmentVideo, ['promo', 'none'], true)) {
+        $videoCheck = db()->prepare("SELECT id FROM materials WHERE id = ? AND course_id = ? AND material_type = 'video' AND file_url <> ''");
+        $videoCheck->execute([(int) $enrollmentVideo, $id]);
+        if (!ctype_digit($enrollmentVideo) || !$videoCheck->fetchColumn()) {
+            flash('error', 'Please select a video belonging to this program.');
+            redirect($id > 0 ? 'courses.php?edit=' . $id : 'courses.php');
+        }
+    }
+
     $courseTitle = trim((string) ($_POST['title'] ?? ''));
     $duration = trim((string) ($_POST['duration'] ?? ''));
 
@@ -120,6 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         trim($_POST['certificate_title'] ?? ''),
         trim($_POST['first_class_link'] ?? ''),
         isset($_POST['is_active']) ? 1 : 0,
+        $enrollmentVideo,
     ];
 
     if ($courseTitle === '' || $duration === '') {
@@ -135,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if ($id > 0) {
             $stmt = db()->prepare(
-                'UPDATE courses SET title=?, short_description=?, description=?, learning_plan=?, completion_benefits=?, expert_name=?, expert_title=?, expert_bio=?, expert_photo=?, promo_video_url=?, duration=?, fee=?, discount_fee=?, international_currency=?, international_fee=?, international_discount_fee=?, certification_fee=?, certificate_discount_fee=?, international_certification_fee=?, international_certificate_discount_fee=?, show_fee_details=?, payment_required=?, delivery_type=?, certificate_details=?, certificate_title=?, first_class_link=?, is_active=? WHERE id=?'
+                'UPDATE courses SET title=?, short_description=?, description=?, learning_plan=?, completion_benefits=?, expert_name=?, expert_title=?, expert_bio=?, expert_photo=?, promo_video_url=?, duration=?, fee=?, discount_fee=?, international_currency=?, international_fee=?, international_discount_fee=?, certification_fee=?, certificate_discount_fee=?, international_certification_fee=?, international_certificate_discount_fee=?, show_fee_details=?, payment_required=?, delivery_type=?, certificate_details=?, certificate_title=?, first_class_link=?, is_active=?, enrollment_video=? WHERE id=?'
             );
             $stmt->execute([...$data, $id]);
             flash('success', 'Program updated.');
@@ -144,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $slug = unique_course_slug($courseTitle);
         $stmt = db()->prepare(
-            'INSERT INTO courses (title, slug, short_description, description, learning_plan, completion_benefits, expert_name, expert_title, expert_bio, expert_photo, promo_video_url, duration, fee, discount_fee, international_currency, international_fee, international_discount_fee, certification_fee, certificate_discount_fee, international_certification_fee, international_certificate_discount_fee, show_fee_details, payment_required, delivery_type, certificate_details, certificate_title, first_class_link, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO courses (title, slug, short_description, description, learning_plan, completion_benefits, expert_name, expert_title, expert_bio, expert_photo, promo_video_url, duration, fee, discount_fee, international_currency, international_fee, international_discount_fee, certification_fee, certificate_discount_fee, international_certification_fee, international_certificate_discount_fee, show_fee_details, payment_required, delivery_type, certificate_details, certificate_title, first_class_link, is_active, enrollment_video) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([$data[0], $slug, ...array_slice($data, 1)]);
         flash('success', 'Program added.');
@@ -164,6 +176,13 @@ if (isset($_GET['edit'])) {
     $stmt = db()->prepare('SELECT * FROM courses WHERE id = ?');
     $stmt->execute([(int) $_GET['edit']]);
     $edit = $stmt->fetch();
+}
+
+$enrollmentVideos = [];
+if ($edit) {
+    $videoQuery = db()->prepare("SELECT id, title FROM materials WHERE course_id = ? AND material_type = 'video' AND file_url <> '' ORDER BY sort_order, id");
+    $videoQuery->execute([(int) $edit['id']]);
+    $enrollmentVideos = $videoQuery->fetchAll();
 }
 
 $courses = db()->query('SELECT * FROM courses ORDER BY created_at DESC')->fetchAll();
@@ -253,6 +272,17 @@ require __DIR__ . '/_admin_header.php';
                 <input type="file" name="promo_video_file" id="promo-video-file" accept="video/*">
             </label>
             <small>Promo video appears on the public program page before enrollment.</small>
+            <label>Video to play on the enrollment page
+                <?php $selectedEnrollmentVideo = (string) ($edit['enrollment_video'] ?? 'promo'); ?>
+                <select name="enrollment_video">
+                    <option value="promo" <?= $selectedEnrollmentVideo === 'promo' ? 'selected' : '' ?>>Use promo video above</option>
+                    <option value="none" <?= $selectedEnrollmentVideo === 'none' ? 'selected' : '' ?>>No video</option>
+                    <?php foreach ($enrollmentVideos as $video): ?>
+                        <option value="<?= (int) $video['id'] ?>" <?= $selectedEnrollmentVideo === (string) $video['id'] ? 'selected' : '' ?>><?= e($video['title']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <small>The selected video is a public preview, viewable without login or payment. To select a course video, save the program, add videos in Materials, then edit this program.</small>
             <div class="upload-status" id="program-upload-status" hidden>
                 <div class="upload-status-row">
                     <strong id="program-upload-status-text">Preparing upload...</strong>

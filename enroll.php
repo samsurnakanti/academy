@@ -77,14 +77,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$enrollmentVideoUrl = '';
+$enrollmentVideo = (string) ($course['enrollment_video'] ?? 'promo');
+if ($enrollmentVideo === 'promo') {
+    $enrollmentVideoUrl = trim((string) ($course['promo_video_url'] ?? ''));
+} elseif (ctype_digit($enrollmentVideo)) {
+    ensure_course_structure_tables();
+    $previewQuery = db()->prepare("SELECT file_url FROM materials WHERE id = ? AND course_id = ? AND material_type = 'video'");
+    $previewQuery->execute([(int) $enrollmentVideo, $courseId]);
+    $enrollmentVideoUrl = trim((string) $previewQuery->fetchColumn());
+}
+
 $title = $isFreeProgram ? 'Free Program Enrollment | Elldy Academy' : 'Program Enrollment | Elldy Academy';
 require __DIR__ . '/includes/header.php';
 ?>
+<section class="enrollment-heading">
+    <a href="<?= e(program_url($course)) ?>">Back to program details</a>
+    <p class="eyebrow">Elldy Academy enrollment</p>
+    <h1>Start your learning journey</h1>
+    <p>Review your program and fill in your details to enroll.</p>
+    <a class="button primary enrollment-jump" href="#enrollment-form">Enroll now</a>
+</section>
 <section class="enroll-layout">
     <aside class="enroll-intro">
         <p class="eyebrow"><?= $isFreeProgram ? 'Free program' : 'Paid program' ?></p>
-        <h1><?= e($course['title']) ?></h1>
-        <p>Join Elldy Academy and learn how business cases become dashboards, KPIs, insight notes, and decision-ready BI reports for the Elldy intelligence ecosystem.</p>
+        <h2><?= e($course['title']) ?></h2>
+        <p><?= e($course['short_description'] ?: 'Build practical skills with Elldy Academy.') ?></p>
+        <?php if ($enrollmentVideoUrl !== ''): ?>
+            <div class="enrollment-preview">
+                <h3>Preview your program</h3>
+                <div class="video-frame promo-video-frame">
+                    <?php if (should_use_native_video_player($enrollmentVideoUrl)): ?>
+                        <video controls playsinline preload="metadata" src="<?= e(playback_video_url($enrollmentVideoUrl)) ?>"></video>
+                    <?php else: ?>
+                        <iframe title="Program preview" src="<?= e(video_embed_url($enrollmentVideoUrl)) ?>" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
         <div class="stats-row">
             <span><strong>Duration</strong><?= e($course['duration']) ?></span>
             <?php if ($showFeeDetails): ?>
@@ -131,33 +161,34 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </aside>
 
-    <form method="post" class="form-card">
+    <form method="post" class="form-card enrollment-form" id="enrollment-form">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <input type="hidden" name="course_id" value="<?= (int) $course['id'] ?>">
         <p class="eyebrow">No login required</p>
-        <h1>Enroll Now</h1>
+        <h2>Enroll now</h2>
         <p><?= $isFreeProgram ? 'Share your trainee details to enroll in this free program and watch the available videos.' : 'Share your trainee details. Program videos and live sessions unlock after payment.' ?></p>
 
         <fieldset>
             <legend>Trainee Information</legend>
             <label>Trainee name
-                <input name="name" value="<?= e($user['name'] ?? '') ?>" placeholder="Enter full name" required>
+                <input autocomplete="name" name="name" value="<?= e($_POST['name'] ?? $user['name'] ?? '') ?>" placeholder="Enter full name" required>
             </label>
             <label>Email address
-                <input type="email" name="email" value="<?= e($user['email'] ?? '') ?>" placeholder="name@example.com" required>
+                <input autocomplete="email" type="email" name="email" value="<?= e($_POST['email'] ?? $user['email'] ?? '') ?>" placeholder="name@example.com" required>
             </label>
             <label>Phone number
-                <input name="phone" value="<?= e($user['phone'] ?? '') ?>" placeholder="Mobile or WhatsApp number" required>
+                <input type="tel" autocomplete="tel" name="phone" value="<?= e($_POST['phone'] ?? $user['phone'] ?? '') ?>" placeholder="Mobile or WhatsApp number" required>
             </label>
         </fieldset>
 
         <fieldset>
             <legend>Current Profile</legend>
-            <label>Trainee details / current background
-                <textarea name="student_background" rows="3" placeholder="Example: college learner, working professional, business owner, beginner"></textarea>
+            <label>Current background (optional)
+                <textarea name="student_background" rows="3" placeholder="Example: college learner, working professional, business owner, beginner"><?= e($_POST['student_background'] ?? '') ?></textarea>
             </label>
         </fieldset>
-        <button class="button primary" type="submit">Enroll Now</button>
+        <button class="button primary" type="submit"><?= $isFreeProgram ? 'Enroll for free' : 'Enroll now' ?></button>
+        <p class="enrollment-next"><?= $isFreeProgram ? 'Next: log in to your dashboard to start learning.' : 'Next: log in to your dashboard and complete payment to unlock learning.' ?></p>
     </form>
 </section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -4683,6 +4683,7 @@ function ensure_course_detail_columns(): void
         'expert_bio' => 'ADD COLUMN expert_bio TEXT NULL AFTER expert_title',
         'expert_photo' => 'ADD COLUMN expert_photo TEXT NULL AFTER expert_bio',
         'promo_video_url' => 'ADD COLUMN promo_video_url TEXT NULL AFTER expert_photo',
+        'enrollment_video' => "ADD COLUMN enrollment_video VARCHAR(30) NOT NULL DEFAULT 'promo' AFTER promo_video_url",
         'certification_fee' => 'ADD COLUMN certification_fee DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER fee',
         'discount_fee' => 'ADD COLUMN discount_fee DECIMAL(10,2) NULL DEFAULT NULL AFTER fee',
         'international_currency' => "ADD COLUMN international_currency VARCHAR(10) NOT NULL DEFAULT 'USD' AFTER discount_fee",

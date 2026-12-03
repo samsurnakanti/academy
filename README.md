@@ -76,3 +76,7 @@ Configure WhatsApp from the admin panel:
 - Analytics program create/update/deactivate
 - Material update publishing
 - Enrollment status management: first session free, payment pending, paid, cancelled
+
+## Enrollment page video
+
+In **Admin > Analytics Programs > Edit Program**, use **Video to play on the enrollment page** to choose the uploaded/linked promo video, a course video from Materials, or no video. Save with **Update Program**. Selected course videos become public previews available before login or payment. Add course videos in Materials before selecting them. Existing databases receive the setting automatically through the course schema updater.

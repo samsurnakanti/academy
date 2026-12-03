@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS courses (
     expert_bio TEXT NULL,
     expert_photo TEXT NULL,
     promo_video_url TEXT NULL,
+    enrollment_video VARCHAR(30) NOT NULL DEFAULT 'promo',
     duration VARCHAR(80) NOT NULL,
     fee DECIMAL(10,2) NOT NULL DEFAULT 0,
     discount_fee DECIMAL(10,2) NULL DEFAULT NULL,

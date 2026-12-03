@@ -36,3 +36,40 @@
 .csp-opportunity-note { margin: 25px 0 0; color: #506b5f; font-size: 13px; text-align: center; }
 @media (max-width: 820px) { .csp-paths { grid-template-columns: 1fr; gap: 20px; } .csp-path { padding: 25px; } }
 @media (max-width: 540px) { .csp-path .button { width: 100%; } }
+/* Enrollment: align the program preview and registration form. */
+.academy-site .enrollment-heading { padding: 40px max(24px,calc((100vw - 1200px)/2)) 30px; background: #f0f6f3; }
+.enrollment-heading > a:first-child { display: inline-block; margin-bottom: 24px; color: var(--brand); font-size: 14px; }
+.enrollment-heading h1 { margin: 0 0 12px; font-size: clamp(30px,4vw,44px); }
+.enrollment-heading > p:last-of-type { margin-bottom: 0; color: var(--muted); }
+.academy-site .enrollment-jump { display: none; }
+.academy-site .enroll-layout { padding-top: 36px; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 32px; }
+.academy-site .enroll-intro { position: static; padding: 30px; background: #fff; box-shadow: none; min-width: 0; }
+.enroll-intro > h2 { margin: 0 0 16px; font-size: clamp(26px,3vw,36px); line-height: 1.2; overflow-wrap: anywhere; }
+.academy-site .enroll-intro > p { font-size: 16px; line-height: 1.7; }
+.academy-site .enroll-layout .stats-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; margin: 24px 0; }
+.academy-site .enroll-layout .stats-row > span { min-width: 0; padding: 16px; font-size: 14px; overflow-wrap: anywhere; }
+.enrollment-preview { margin: 24px 0; }
+.enrollment-preview h3 { font-size: 18px; margin-bottom: 12px; }
+.academy-site .enrollment-preview .video-frame { width: 100%; min-height: 0; aspect-ratio: 16 / 9; }
+.academy-site .enrollment-preview iframe,.academy-site .enrollment-preview video { height: 100%; width: 100%; object-fit: contain; }
+.academy-site .enrollment-form { width: 100%; min-width: 0; padding: 30px; scroll-margin-top: 110px; }
+.enrollment-form h2 { margin: 0 0 12px; font-size: 30px; }
+.enrollment-form > p { font-size: 16px; }
+.enrollment-form fieldset { min-width: 0; padding: 0; margin: 26px 0; border: 0; background: transparent; }
+.enrollment-form legend { padding: 0 0 4px; font-size: 14px; }
+.enrollment-form label { margin: 16px 0; gap: 8px; }
+.enrollment-form input,.enrollment-form textarea { width: 100%; min-width: 0; font-size: 16px; }
+.academy-site .enrollment-form .button { display: flex; width: 100%; justify-content: center; min-height: 52px; font-size: 16px; }
+.enrollment-form .enrollment-next { margin: 16px 0 0; text-align: center; font-size: 14px; line-height: 1.6; }
+.academy-site .course-detail .program-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+@media(max-width:820px) {
+    .academy-site .enroll-layout { grid-template-columns: 1fr; gap: 24px; padding-top: 24px; }
+    .academy-site .enrollment-jump { display: inline-flex; margin-top: 22px; }
+}
+@media(max-width:540px) {
+    .academy-site .enroll-layout,.academy-site .enrollment-heading { padding-inline: 20px; }
+    .academy-site .enroll-intro,.academy-site .enrollment-form { padding: 22px; }
+}
+
+.academy-site .program-actions .button { justify-content: center; min-width: 160px; margin: 0; }
+@media(max-width:540px) { .academy-site .program-actions .button { width: 100%; } }
